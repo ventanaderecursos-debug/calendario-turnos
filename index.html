@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Turnos - Calendario Laboral</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <button id="btn-today" class="btn-ghost btn-today" type="button" aria-label="Ir al mes actual">Hoy</button>
+        <h1 id="month-title" class="month-title">Noviembre 2026</h1>
+      </div>
+      <div class="header-right">
+        <button id="btn-prev-month" class="btn-icon" type="button" aria-label="Mes anterior">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button id="btn-next-month" class="btn-icon" type="button" aria-label="Mes siguiente">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button id="btn-manage-shifts" class="btn-icon" type="button" aria-label="Gestionar turnos">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- View Tabs -->
+    <nav class="view-tabs" aria-label="Vistas del calendario">
+      <button id="tab-turnos" class="view-tab active" type="button" data-tab="turnos">Turnos</button>
+      <button id="tab-agenda" class="view-tab" type="button" data-tab="agenda">Agenda</button>
+    </nav>
+
+    <!-- Main Calendar -->
+    <main class="calendar-main">
+      <div class="weekdays-row" aria-hidden="true">
+        <span>L</span>
+        <span>M</span>
+        <span>X</span>
+        <span>J</span>
+        <span>V</span>
+        <span class="weekend">S</span>
+        <span class="weekend">D</span>
+      </div>
+
+      <div id="calendar-grid" class="calendar-grid" role="grid" aria-label="Calendario mensual de turnos"></div>
+
+      <!-- Month Summary Strip -->
+      <section class="month-summary" aria-label="Resumen del mes">
+        <div class="summary-top">
+          <div id="summary-stats" class="summary-stats">0 días · 0h</div>
+          <div id="comp-controls" class="comp-controls">
+            <span id="comp-balance" class="comp-badge">Comp: 0</span>
+            <button id="btn-use-comp" class="comp-use-btn hidden" type="button">Usar compensatorio</button>
+          </div>
+        </div>
+        <div id="summary-hint" class="summary-hint">Selecciona un turno abajo para pintar</div>
+      </section>
+    </main>
+
+    <!-- Bottom Thumb-Reach Dock -->
+    <footer class="bottom-dock">
+      <div id="turnos-dock" class="turnos-dock">
+        <div class="dock-actions">
+          <button id="btn-mode-inspect" class="action-pill" type="button" data-mode="inspect">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span>Editar / Puntual</span>
+          </button>
+          <button id="btn-mode-erase" class="action-pill" type="button" data-mode="erase">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1l10-10c.6-.6 1.5-.6 2.1 0l6 6c.6.6.6 1.5 0 2.1L13 20"/></svg>
+            <span>Borrar</span>
+          </button>
+          <button id="btn-open-weekdays" class="action-pill action-pill-accent" type="button">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Aplicar regla</span>
+          </button>
+        </div>
+
+        <div id="shift-palette" class="shift-palette" role="toolbar" aria-label="Paleta de turnos rápidos"></div>
+      </div>
+
+      <div id="agenda-dock" class="agenda-dock hidden">
+        <button id="btn-agenda-new" class="btn-primary btn-block" type="button">+ Nuevo evento en agenda</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal / Bottom Sheet Backdrop -->
+  <div id="sheet-backdrop" class="sheet-backdrop hidden" aria-hidden="true"></div>
+
+  <!-- Sheet 1: Day Editor & Random/One-Off Shift -->
+  <section id="sheet-day" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-day-title">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 id="sheet-day-title" class="sheet-title">Día seleccionado</h2>
+        <p id="sheet-day-subtitle" class="sheet-subtitle"></p>
+      </div>
+      <button class="btn-icon sheet-close" type="button" data-close-sheet aria-label="Cerrar">&times;</button>
+    </div>
+
+    <div class="sheet-body">
+      <div id="day-current-card" class="day-current-card hidden">
+        <div class="day-current-info">
+          <span id="day-current-swatch" class="mini-pos-badge"></span>
+          <div>
+            <strong id="day-current-name"></strong>
+            <div id="day-current-time" class="muted-text"></div>
+          </div>
+        </div>
+        <button id="btn-day-clear" class="btn-danger-outline" type="button">Quitar</button>
+      </div>
+
+      <label id="day-comp-gen-row" class="comp-toggle-row hidden">
+        <input id="day-comp-gen-check" type="checkbox">
+        <span class="comp-toggle-text">
+          <strong>+ Genera día compensatorio</strong>
+          <small id="day-comp-gen-note" class="muted-text"></small>
+        </span>
+      </label>
+
+      <button id="btn-day-use-comp" class="btn-comp-inline hidden" type="button">
+        Usar compensatorio en este día
+      </button>
+
+      <button id="btn-day-agenda" class="day-agenda-link hidden" type="button"></button>
+
+      <div class="section-label">Asignar turno habitual</div>
+      <div id="day-habitual-list" class="quick-shift-grid"></div>
+
+      <div class="divider"></div>
+
+      <form id="form-oneoff" class="sheet-form">
+        <div class="section-label">Turno puntual / aleatorio en este día</div>
+        <div class="form-row">
+          <label class="field">
+            <span>Nombre</span>
+            <input id="oneoff-name" type="text" maxlength="24" placeholder="Ej. Refuerzo, Guardia..." required>
+          </label>
+        </div>
+        <div class="form-row two-cols">
+          <label class="field">
+            <span>Inicio</span>
+            <input id="oneoff-start" type="time" value="09:00" required>
+          </label>
+          <label class="field">
+            <span>Fin</span>
+            <input id="oneoff-end" type="time" value="15:00" required>
+          </label>
+        </div>
+        <div class="form-row">
+          <span class="field-title">Posición visual en la celda</span>
+          <div id="oneoff-position-group" class="segmented-control">
+            <button type="button" class="seg-btn active" data-pos="bottom">Mitad inferior (Mañana)</button>
+            <button type="button" class="seg-btn" data-pos="top">Mitad superior (Tarde)</button>
+            <button type="button" class="seg-btn" data-pos="full">Celda completa</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <span class="field-title">Color</span>
+          <div id="oneoff-colors" class="color-picker-row"></div>
+        </div>
+        <button class="btn-primary btn-block" type="submit">Guardar turno en este día</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Sheet 2: Manage Habitual Shifts -->
+  <section id="sheet-shifts" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-shifts-title">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 id="sheet-shifts-title" class="sheet-title">Turnos habituales</h2>
+      <button class="btn-icon sheet-close" type="button" data-close-sheet aria-label="Cerrar">&times;</button>
+    </div>
+
+    <div class="sheet-body">
+      <div id="shifts-list-view">
+        <div id="habitual-shifts-list" class="shifts-manage-list"></div>
+        <button id="btn-new-shift" class="btn-primary btn-block" type="button">+ Nuevo turno habitual</button>
+        <button id="btn-open-guide" class="btn-ghost btn-block" type="button">❓ Cómo funciona la app</button>
+      </div>
+
+      <form id="form-shift" class="sheet-form hidden">
+        <input id="shift-edit-id" type="hidden">
+        <div class="form-row">
+          <label class="field">
+            <span>Nombre del turno</span>
+            <input id="shift-name" type="text" maxlength="20" placeholder="Ej. Mañana, Noche..." required>
+          </label>
+        </div>
+        <div class="form-row two-cols">
+          <label class="field">
+            <span>Hora inicio</span>
+            <input id="shift-start" type="time" value="08:00" required>
+          </label>
+          <label class="field">
+            <span>Hora fin</span>
+            <input id="shift-end" type="time" value="16:00" required>
+          </label>
+        </div>
+        <div class="form-row">
+          <span class="field-title">Posición visual en la celda</span>
+          <div id="shift-position-group" class="segmented-control">
+            <button type="button" class="seg-btn active" data-pos="bottom">Mitad inferior (Mañana)</button>
+            <button type="button" class="seg-btn" data-pos="top">Mitad superior (Tarde)</button>
+            <button type="button" class="seg-btn" data-pos="full">Celda completa</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <span class="field-title">Color</span>
+          <div id="shift-colors" class="color-picker-row"></div>
+        </div>
+        <div class="form-actions">
+          <button id="btn-cancel-shift-form" class="btn-ghost" type="button">Volver</button>
+          <button class="btn-primary" type="submit">Guardar turno</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Sheet 3: Apply Fixed Shift Rule -->
+  <section id="sheet-weekdays" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-weekdays-title">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 id="sheet-weekdays-title" class="sheet-title">Aplicar turno fijo</h2>
+      <button class="btn-icon sheet-close" type="button" data-close-sheet aria-label="Cerrar">&times;</button>
+    </div>
+
+    <div class="sheet-body">
+      <form id="form-weekdays" class="sheet-form">
+        <div class="form-row">
+          <span class="field-title">1. Elige el turno fijo</span>
+          <div id="weekdays-shift-options" class="quick-shift-grid"></div>
+        </div>
+
+        <div class="form-row">
+          <div class="weekday-chips-header">
+            <span class="field-title">2. Días a aplicar</span>
+            <div class="weekday-presets">
+              <button id="btn-preset-lv" class="btn-link-xs" type="button">L–V</button>
+              <button id="btn-preset-clear" class="btn-link-xs" type="button">Limpiar</button>
+            </div>
+          </div>
+          <div id="weekdays-days-group" class="weekday-chips-grid">
+            <button type="button" class="weekday-chip active" data-dow="0">L</button>
+            <button type="button" class="weekday-chip active" data-dow="1">M</button>
+            <button type="button" class="weekday-chip active" data-dow="2">X</button>
+            <button type="button" class="weekday-chip active" data-dow="3">J</button>
+            <button type="button" class="weekday-chip active" data-dow="4">V</button>
+            <button type="button" class="weekday-chip" data-dow="5">S</button>
+            <button type="button" class="weekday-chip" data-dow="6">D</button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="field">
+            <span>3. Rango en el calendario</span>
+            <select id="weekdays-scope"></select>
+          </label>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="weekdays-only-empty" type="checkbox">
+          <span>Solo rellenar días libres (no sobrescribir existentes)</span>
+        </label>
+
+        <label class="checkbox-row">
+          <input id="weekdays-gen-comp" type="checkbox">
+          <span>+ Generar día compensatorio en los días aplicados</span>
+        </label>
+
+        <button class="btn-primary btn-block" type="submit">Aplicar turno a los días elegidos</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Sheet 4: Use Compensatory Day -->
+  <section id="sheet-comp" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-comp-title">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 id="sheet-comp-title" class="sheet-title">Usar compensatorio</h2>
+      <button class="btn-icon sheet-close" type="button" data-close-sheet aria-label="Cerrar">&times;</button>
+    </div>
+
+    <div class="sheet-body">
+      <form id="form-comp" class="sheet-form">
+        <div class="form-row">
+          <label class="field">
+            <span>1. Fecha en la que disfrutas el día</span>
+            <input id="comp-target-date" type="date" required>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <span class="field-title">2. Día trabajado que compensa</span>
+          <div id="comp-source-list" class="comp-source-list"></div>
+        </div>
+
+        <button id="btn-comp-confirm" class="btn-primary btn-block" type="submit">Confirmar compensatorio</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Sheet 5: Agenda Events for Day -->
+  <section id="sheet-agenda" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-agenda-title">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 id="sheet-agenda-title" class="sheet-title">Agenda</h2>
+        <p id="sheet-agenda-subtitle" class="sheet-subtitle"></p>
+      </div>
+      <button class="btn-icon sheet-close" type="button" data-close-sheet aria-label="Cerrar">&times;</button>
+    </div>
+
+    <div class="sheet-body">
+      <div id="agenda-events-list" class="shifts-manage-list"></div>
+
+      <form id="form-agenda" class="sheet-form">
+        <input id="agenda-edit-id" type="hidden">
+        <div class="section-label" id="agenda-form-label">Añadir evento o cita</div>
+        <div class="form-row two-cols">
+          <label class="field">
+            <span>Fecha</span>
+            <input id="agenda-date" type="date" required>
+          </label>
+          <label class="field">
+            <span>Hora (opcional)</span>
+            <input id="agenda-time" type="time">
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field">
+            <span>Título</span>
+            <input id="agenda-title" type="text" maxlength="40" placeholder="Ej. Clase guitarra, Médico..." required>
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field">
+            <span>Nota corta (opcional)</span>
+            <input id="agenda-note" type="text" maxlength="80" placeholder="Ej. Llevar partituras, consulta 3...">
+          </label>
+        </div>
+        <div class="agenda-form-actions" id="agenda-form-actions">
+          <button id="btn-agenda-cancel-edit" class="btn-ghost hidden" type="button">Cancelar</button>
+          <button id="btn-agenda-save" class="btn-primary btn-block" type="submit">Guardar evento</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Sheet 6: Quick Guide -->
+  <section id="sheet-guide" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-guide-title">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 id="sheet-guide-title" class="sheet-title">Cómo funciona</h2>
+      <button class="btn-icon sheet-close" type="button" data-close-sheet aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="sheet-body">
+      <div class="guide-section">
+        <div class="guide-icon">🖌️</div>
+        <strong>Pintado rápido</strong>
+        <p>Toca un turno en la barra inferior para activar el pincel. Después toca días del calendario para asignar ese turno. Vuelve a tocar el mismo turno para desactivar el pincel.</p>
+      </div>
+      <div class="guide-section">
+        <div class="guide-icon">🗓️</div>
+        <strong>Diseño de las celdas</strong>
+        <p>Mitad <em>inferior</em> coloreada = turno de mañana (empieza antes de las 13h). Mitad <em>superior</em> coloreada = turno de tarde (desde las 13h). Tres franjas horizontales = turno partido (dos tramos con descanso).</p>
+      </div>
+      <div class="guide-section">
+        <div class="guide-icon">🔄</div>
+        <strong>Días compensatorios</strong>
+        <p>Mantén pulsado (o toca en modo editar) un día trabajado y activa <em>"+ Genera día compensatorio"</em>. Aparece un punto verde en la celda. Cuando quieras disfrutarlo, pulsa <em>"Usar compensatorio"</em> en la barra de resumen y elige la fecha y el origen.</p>
+      </div>
+      <div class="guide-section">
+        <div class="guide-icon">⚙️</div>
+        <strong>Turnos y agenda</strong>
+        <p>Pulsa el icono de engranaje para crear, editar o eliminar turnos habituales. Cambia a la pestaña <em>Agenda</em> para añadir citas y eventos puntuales. Mantén pulsado cualquier día para opciones avanzadas o turnos puntuales.</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
